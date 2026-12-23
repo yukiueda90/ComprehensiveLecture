@@ -335,7 +335,7 @@
 
             <div class="theorem" data-name="一階差分の近似精度">
                 <p>関数 $u(x)$ は二階微分可能であり, また $u''(x)$ は有界であるとする. 
-                    このとき, 
+                    このとき, $h\to +0$ に対し
                     \[
                         \begin{array}{rl} 
                             \text{(前進差分):} & \left|u'(x) - \dfrac{u(x+h) - u(x)}{h}\right| = O(h), \cr
@@ -346,16 +346,13 @@
             </div>
 
             <div class="proof">
-                <p>$u(x)$ が二階微分可能であることから, テイラーの定理より
+                <p>$u(x)$ が二階微分可能であることから, テイラーの定理より, ある $\xi\in(x, x+h)$ が存在し, 
                     \[
-                        u(x+h) = u(x) + hu'(x) + \dfrac{h^2}{2!}u''(x) + \underbrace{r_2(x+h)h^2}_{\text{剰余項}}
-                    \] となる, ただし剰余項に現れる $r_2$ は 
-                    \[
-                        \lim_{h\to 0}r_2(x+h)\to 0 
-                    \] を満たす. 
+                        u(x+h) = u(x) + hu'(x) + \dfrac{h^2}{2!}u''(\xi) 
+                    \] となる.  
                     これを式変形することで, $u''(x)$ が有界であることから
                     \[
-                        \left|u'(x) - \dfrac{u(x+h) - u(x)}{h}\right| = \left|\dfrac{u''(x)}{2} + r_2(x+h)\right|h = O(h)
+                        \left|u'(x) - \dfrac{u(x+h) - u(x)}{h}\right| = \dfrac{h}{2}|u''(\xi)| \le \dfrac{h}{2}\sup_y|u''(y)| = O(h)
                     \] が得られる. 
                     後退差分についても同様である. 
                 </p>
@@ -363,7 +360,7 @@
 
             <div class="exercise">
                 <p>関数 $u(x)$ は四階微分可能であり, また $u^{(4)}(x)$ は有界であるとする. 
-                    このとき, 
+                    このとき, $h\to +0$ に対し
                     \[
                         \text{(中心二階差分): }\left|u''(x) - \dfrac{u(x+h) - 2u(x) + u(x-h)}{h^2}\right| = O(h^2),                         
                     \] を証明せよ. 
