@@ -29,6 +29,318 @@
     <!-- main -->
     <main role="main"><article id="Lecture1"><h1>2. 数値シミュレーションの構造と保存性</h1>
         <p>工事中...</p>
+
+        <!-- <p>ここでは <b>波動方程式</b> と呼ばれる偏微分方程式を対象とし, 厳密解の性質と数値解の性質の対応関係について紹介する. </p>
+
+        <p>前回は熱方程式を対象とし, 数値安定性の重要性を説明したが, 一般には数値安定であるというだけで, 数値解が厳密解の適切な近似になるとは限らない. 
+            数値計算によって現象を適切に再現するためには, 数値計算手法が安定であることに加えて, 厳密解の数学的性質が数値解においても再現されることが望ましい.
+        </p>
+
+        <p>ただし, 通常は厳密解の持つ <b>全ての</b> 性質を数値解が再現できるわけではない. 
+            ここでは波動方程式に対する <b>リープフロッグ法</b> と呼ばれる数値計算手法が, &quot;エネルギーを一定に保つ&quot; という厳密解の性質を再現できる一方で, 波の伝搬速度を精密に再現できないという例を取り上げ, シミュレーションにおいて数理モデルの解の性質を精密に再現することの難しさに言及したい. 
+        </p>
+
+        <hr>
+
+        <section><h2>一次元波動方程式と解の性質</h2>
+            <p>波動方程式は, 弦の振動や音波の伝播など, 波に関連する様々な現象の数理モデルとして用いられる偏微分方程式である.
+                ここでは, 特に一次元波動方程式を扱う: 
+            </p>
+
+            <div class="definition" data-name="一次元波動方程式">
+                <p>位置 $x$, 時刻 $t$ を変数とする関数 $u(x,t)$ に関する偏微分方程式
+                    \[
+                        \dfrac{\partial^2 u}{\partial t^2} = c^2\dfrac{\partial^2 u}{\partial x^2}
+                    \] を考える, ただし $c > 0$ は波の伝播速度を表す定数である. 
+                    この方程式を <b>一次元波動方程式</b> と呼ぶ. 
+                </p>
+            </div>
+
+            <p>一次元波動方程式は, 一次元熱方程式と同様に空間変数に関する二階微分を含む偏微分方程式であるが, 時間変数に関しても二階微分を含む点が異なる. 
+                そのため, 典型的な初期条件として, $u(x, 0)$ だけでなく $u_t(x, 0)$ も指定される. 
+                また, 今回は境界条件として <b>周期境界条件</b> を課すことで 
+                \[
+                    \left\{\begin{array}{l} 
+                        u_{tt} = c^2\Delta u \quad\text{in}\quad [0, L], \cr 
+                        u(0, t) = u(L, t), \quad u_x(0, t) = u_x(L, t), \cr 
+                        u(x, 0) = u_0(x), \quad u_t(x, 0) = v_0(x) 
+                    \end{array}\right.
+                \] を考えることにする, ただし, 熱方程式のときと同様に, 
+                \[
+                    u_t = \dfrac{\partial u}{\partial t},\quad u_{tt} = \dfrac{\partial^2 u}{\partial t^2},\quad \Delta u= \dfrac{\partial^2 u}{\partial x^2}
+                \] という表記を用いることがある. 
+                また, 本資料では 
+                \[
+                    \int_0^L v_0(x)~dx = 0 
+                \] の場合のみを考えることにする. 
+            </p>
+
+            <p>まず, 厳密解については一次元熱方程式の場合と同様に変数分離法のアイデアを利用することで具体的な形が得られる. 
+                実際, $u(x, t) = \varphi(x)\eta(t)$ という形の解を仮定すると, 形式的に
+                \[
+                    \dfrac{\eta''(t)}{\eta(t)} = c^2\dfrac{\varphi''(x)}{\varphi(x)} = \lambda\in\mathbb{R}
+                \] と式変形することができ, 従って 
+                \[
+                    \left\{\begin{array}{rl} 
+                        c^2\Delta\varphi(x) &= \lambda\varphi(x), \cr 
+                        \varphi(0) &= \varphi(L), \cr 
+                        \varphi'(0) &= \varphi'(L) 
+                    \end{array}\right. \qquad \left\{\begin{array}{rl} 
+                        \eta''(t) &= \lambda\eta(t), \cr 
+                        \eta(0)\varphi(x) &= u_0(x), \cr 
+                        \eta'(0)\varphi(x) &= v_0(x) 
+                    \end{array}\right.
+                \] が得られる. 
+            </p>
+
+            <p>ここで, 熱方程式の場合と同様に $c^2\Delta$ の固有値, 固有関数を考えたい. 
+                前回は斉次ディリクレ境界条件を考えていたが, 今回は周期境界条件であるため, 若干異なるものが得られる: 
+            </p>
+
+            <div class="lemma">
+                \[
+                    \begin{array}{rll} 
+                        \lambda_j &= -c^2\left(\dfrac{2j\pi}{L}\right)^2 & (j= 0, 1, \dots), \cr 
+                        \varphi_j(x) &= \sin\dfrac{2j\pi}{L}x & (j = 1, 2, \dots), \cr 
+                        \widetilde{\varphi}_j(x) &= \cos\dfrac{2j\pi}{L}x & (j = 0, 1, \dots) 
+                    \end{array} 
+                \] は, 
+                \[
+                    \left\{\begin{array}{l} 
+                        c^2\Delta \varphi_j(x) = \lambda_j\varphi_j(x), \cr 
+                        \varphi_j(0) = \varphi_j(L), \cr 
+                        \varphi'_j(0) = \varphi'_j(L)
+                    \end{array}\right.\qquad  \left\{\begin{array}{l} 
+                        c^2\Delta \widetilde{\varphi}_j(x) = \lambda_j\widetilde{\varphi}_j(x), \cr 
+                        \widetilde{\varphi}_j(0) = \widetilde{\varphi}_j(L), \cr 
+                        \widetilde{\varphi}'_j(0) = \widetilde{\varphi}'_j(L) 
+                    \end{array}\right.
+                \] を満たす. 
+            </div>
+
+            <p>あとは $\eta(t)$ についても同様に, 
+                \[
+                    \eta_j(t) = \left\{\begin{array}{cl} 
+                        A_j\cos\left(c\dfrac{2j\pi}{L}t\right) + B_j\sin\left(c\dfrac{2j\pi}{L}t\right) & (\lambda_j\neq 0), \cr 
+                        A_j + B_jt & (\lambda_j = 0) 
+                    \end{array}\right.
+                \] ならば 
+                \[
+                    \eta_j''(t) = \lambda_j\eta(t)
+                \] であることに注意すれば, 
+                \[
+                    u_j(x, t) = \eta_j(t)\varphi_j(x),\qquad \widetilde{u}_j = \eta_j(t)\widetilde{\varphi}_j(x)
+                \] は
+                \[
+                    \dfrac{\partial^2 u_j}{\partial t^2} = c^2\Delta u_j, \qquad \dfrac{\partial^2 \widetilde{u}_j}{\partial t^2} = c^2\Delta \widetilde{u}_j
+                \] と周期境界条件を満たす. 
+                さらに適切な $u_0(x)$, $v_0(x)$ に対し, 初期条件が満たされるように $u_j$, $\widetilde{u}_j$ たちの線型結合を考えることで, 一次元波動方程式の解を構成することができる. 
+            </p>
+
+            <div class="remark">
+                <p>初期条件を無視すると, 熱方程式の解は 
+                    \[
+                        u_j(x, t) = e^{-k(j\pi/L)^2t}\sin \dfrac{j\pi}{L}x 
+                    \] のようなものたちであった. 
+                    一方, 波動方程式の解は例えば 
+                    \[
+                        u_j(x, t) = \cos\left(c\dfrac{2j\pi}{L}t\right)\sin \dfrac{2j\pi}{L}x 
+                    \] のような形となり, 時間経過による減衰が振動に置き換わっていることがわかる. 
+                </p>
+            </div>
+
+            <p>また, 一次元波動方程式の解が満たす性質として, ここでは以下の二つに注目する: </p>
+
+            <div class="theorem" data-name="依存領域">
+                <p>一次元波動方程式 
+                    \[
+                        \left\{\begin{array}{l} 
+                            u_{tt} = c^2\Delta u \quad\text{in}\quad [0, L], \cr 
+                            u(0, t) = u(L, t), \quad u_x(0, t) = u_x(L, t), \cr 
+                            u(x, 0) = u_0(x), \quad u_t(x, 0) = v_0(x) 
+                        \end{array}\right.
+                    \] の解の位置 $x$, 時間 $t$ における値 $u(x, t)$ は, 区間 
+                    \[
+                        [x - ct, x + ct]
+                    \] 内の初期条件にのみ依存する. 
+                </p>
+            </div>
+
+            <p>証明略. </p>
+
+            <div class="theorem" data-name="保存則">
+                <p>一次元波動方程式 
+                    \[
+                        \left\{\begin{array}{l} 
+                            u_{tt} = c^2\Delta u \quad\text{in}\quad [0, L], \cr 
+                            u(0, t) = u(L, t), \quad u_x(0, t) = u_x(L, t), \cr 
+                            u(x, 0) = u_0(x), \quad u_t(x, 0) = v_0(x) 
+                        \end{array}\right.
+                    \] を考える, ただし 
+                    \[
+                        \int_0^L v_0(x)~dx = 0
+                    \] とする. 
+                    このとき, 十分滑らかな解 $u(x, t)$ に対し, 
+                    \[
+                        M(t) = \int_0^L u(x, t)~dx,\qquad E(t) = \dfrac{1}{2}\int_0^L (u_t^2 + c^2u_x^2)~dx
+                    \] とおくと, 
+                    \[
+                        \begin{array}{rl} 
+                            \text{(質量保存則)} & \dfrac{dM}{dt} = 0, \cr 
+                            \text{(エネルギー保存則)} & \dfrac{dE}{dt} = 0 
+                        \end{array}
+                    \] が成立する. 
+                </p>
+            </div>
+
+            <div class="proof">
+                <p>質量 $M(t)$ については, 
+                    \[
+                        \begin{array}{rl} 
+                            \dfrac{d^2}{dt^2}M(t) &= \dfrac{d^2}{dt^2}\displaystyle\int_0^L u~dx \cr 
+                            &= \displaystyle\int_0^L u_{tt}~dx \quad(\because\text{ $u$ が十分滑らかなら微分と積分の順序交換が可能}) \cr 
+                            &= \displaystyle\int_0^L c^2u_{xx}~dx \cr 
+                            &= c^2\left[u_x(x, t)\right]_0^L \quad (\because\text{ 微積分学の基本定理}) \cr 
+                            &= 0 \quad(\because\text{ 周期境界条件})
+                        \end{array}
+                    \] となるため, $M(t)$ は $t$ について一次式となる. 
+                    これを用いると
+                    \[
+                        M(t) = M(0) + tM'(0) = M(0) + t\underbrace{\int_0^L v_0(x)~dx}_{=0} = M(0)
+                    \] と式変形でき, $M(t)$ は定数であることがわかる. 
+                </p>
+                <p>エネルギー $E(t)$ については, 
+                    \[
+                        \begin{array}{rl} 
+                            \dfrac{d}{dt}E(t) &= \dfrac{1}{2}\dfrac{d}{dt}\displaystyle\int_0^L (u_t^2+c^2u_x^2)~dx \cr 
+                            &= \displaystyle\int_0^L (u_tu_{tt} + c^2u_{xt}u_x)~dx \cr 
+                            &= \displaystyle\int_0^L u_tu_{tt} ~dx + c^2\left(\left[u_tu_x\right]_0^L - \displaystyle\int_0^L u_tu_{xx}~dx\right) \cr 
+                            &= \displaystyle\int_0^L u_t(u_{tt} - c^2\Delta u)~dx = 0
+                        \end{array}
+                    \] となる. 
+                </p>
+            </div>
+
+        </section>
+
+        <hr>
+
+        <section><h2>波動方程式の差分離散化</h2>
+            <p>波動方程式
+                \[
+                    \left\{\begin{array}{l} 
+                        u_{tt} = c^2\Delta u \quad\text{in}\quad [0, L], \cr 
+                        u(0, t) = u(L, t), \quad u_x(0, t) = u_x(L, t), \cr 
+                        u(x, 0) = u_0(x), \quad u_t(x, 0) = v_0(x) 
+                    \end{array}\right.
+                \]に対しても, 熱方程式のときと同様に差分法により離散化をしてみよう. 
+                ただし, 境界条件の違いや時間微分の回数の違いから, 熱方程式と全く同じにはならないことに注意する必要がある. 
+            </p>
+
+            <p>まずは空間二階微分を中心二階差分により近似する: 区間 $[0, L]$ を $M$ 等分することで空間分割幅を $h = L/M\gt0$ とし, $x_m = mh$ とする. 
+                このとき, 波動方程式の解 $u$ に対し, $u_m(t) \approx u(x_m, t)$ となる関数 $u_m(t)$ を
+                \[
+                    (u_m)_{tt} = c^2 \dfrac{u_{m+1} - 2u_m + u_{m-1}}{h^2} 
+                \] とする, ただし周期境界条件より $u_0(t) = u_M(t)$ であるとし, また仮想的に $u_{M+1}(t) = u_1(t)$ を考えることにする. 
+            </p>
+            <p>これは第 $m$ 成分が $u_m(t)$ であるベクトル $\mathbf{u}(t)\in\mathbb{R}^M$ を用いて 
+                \[
+                    \mathbf{u}_{tt} = \begin{pmatrix} 
+                        (u_1)_{tt} \cr 
+                        (u_2)_{tt} \cr 
+                        \vdots \cr 
+                        (u_{M-1})_{tt} \cr
+                        (u_{M})_{tt} 
+                    \end{pmatrix} = c^2\dfrac{1}{h^2}\begin{pmatrix} 
+                        u_M-2u_1 + u_2 \cr 
+                        u_1 - 2u_2 + u_3 \cr 
+                        \vdots \cr 
+                        u_{M-2} - 2u_{M-1} + u_M \cr
+                        u_{M-1} - 2u_M + u_1 
+                    \end{pmatrix} = c^2\underbrace{\dfrac{1}{h^2}\begin{pmatrix} 
+                        -2 & 1 & 0 & & 1 \cr 
+                        1 & -2 & 1 & & \cr 
+                         & \ddots & \ddots & \ddots & \cr 
+                        & & 1 & -2 & 1 \cr 
+                        1 & & 0 & 1 & -2 
+                    \end{pmatrix}}_{=\widetilde{L}_h}\begin{pmatrix} 
+                        u_1 \cr 
+                        u_2 \cr 
+                        \vdots \cr 
+                        u_{M-1} \cr
+                        u_M 
+                    \end{pmatrix} = c^2L_h \mathbf{u}
+                \] と表すことができる. 
+                つまり, 波動方程式
+                \[
+                    u_{tt} = c^2\Delta u 
+                \] の近似として
+                \[
+                    \mathbf{u}_{tt} = c^2\widetilde{L}_h \mathbf{u}
+                \] を導出することができたことになる. 
+            </p>
+            <p>さらに時間二階微分も二階中心差分により近似してみよう: 時間刻み幅 $\tau\gt 0$ に対し $t_n = n\tau$ とおくことで, 上の問題の解 $\mathbf{u}(t)$ に対し, 
+                \[
+                    \dfrac{\mathbf{u}^{n+1} - 2\mathbf{u}^n + \mathbf{u}^{n-1}}{\tau^2} = c^2\widetilde{L}_h\mathbf{u}^n
+                \] を満たす $\mathbf{u}^n$ を $\mathbf{u}(t_n)$ の近似とみなす. 
+                とする, ただし $\mathbf{u}^0$ は初期条件 $u_0$ から 
+                \[
+                    \mathbf{u}^0 = \begin{pmatrix} 
+                        u_0(x_1) \cr 
+                        u_0(x_2) \cr 
+                        \vdots \cr 
+                        u_0(x_M) 
+                    \end{pmatrix}
+                \] と定め, また仮想的な $\mathbf{u}^{-1}$ を 
+                \[
+                    \dfrac{\mathbf{u}^1 - \mathbf{u}^{-1}}{2\tau} = \begin{pmatrix} 
+                        v_0(x_1) \cr 
+                        v_0(x_2) \cr 
+                        \vdots \cr 
+                        v_0(x_M) 
+                    \end{pmatrix}
+                \] を満たすものであるとする. 
+            </p>
+
+            <div class="remark">
+                <p>補助的に
+                    \[
+                        \mathbf{v}^{n+1/2} = \dfrac{\mathbf{u}^{n+1} - \mathbf{u}^n}{\tau} 
+                    \] を導入すると, 上の式は 
+                    \[
+                        \left\{\begin{array}{cl} 
+                            \dfrac{\mathbf{v}^{n+1/2} - \mathbf{v}^{n-1/2}}{\tau} &= c^2\widetilde{L}_h\mathbf{u}^n \cr 
+                            \dfrac{\mathbf{u}^{n+1} - \mathbf{u}^n}{\tau} &= \mathbf{v}^{n+1/2} 
+                        \end{array}\right.
+                    \] と表すこともできる. 
+                    この計算は, $\mathbf{u}$ と $\mathbf{v}$ を時間半ステップずつずらして計算を行っているとみなすことができ, このような計算手法は <b>リープフロッグ法</b> (leapfrog, 日本語にすると馬跳びの意味) と呼ばれる. 
+                    時間二階微分を中心二階差分により近似した式もこれと同値なのでリープフロッグ法と呼ばれる. 
+                </p>
+            </div>
+
+            <div class="remark">
+                <p>さらに, $\mathbf{u}^n$ の第 $m$ 成分を $u_m^n$ と表すことにすると, 上の離散化により得られた式は 
+                    \[
+                        \dfrac{u^{n+1}_m - 2u_m^n + u_m^{n-1}}{\tau^2} = c^2\dfrac{u_{m-1}^n - 2u_m^n + u_{m+1}^n}{h^2}
+                    \] と表すことができる. 
+                    これを繰り返すと, $u_m^n$ は 
+                    \[
+                        u_{m-n}^0, u_{m-n+1}^0, \dots, u_{m+n}^0
+                    \] にのみ依存して決定することになる. 
+                    このことが, 一次元波動方程式の依存領域に関する性質の再現となるためには, 
+                    \[
+                        [x_m - ct_n, x_m + ct_n]\subset [x_{m-n}, x_{m+n}]
+                    \] となっている必要がある (包含関係が逆だと, 数値計算結果は厳密解の依存領域よりも狭い範囲の値のみを用いて計算していることになり, 情報が不足している). 
+                    つまり適切な計算のためには 
+                    \[
+                        \dfrac{c\tau}{h}\le 1
+                    \] という条件が満たされている必要があり, この条件は <b>Courant-Friedrichs-Lewy (CFL) 条件</b> と呼ばれる. 
+                    実際, この条件の下でリープフロッグ法は数値安定であることが知られている. 
+                </p>
+            </div>
+        </section> -->
+
+
     </article>
     </main>
     </div>
