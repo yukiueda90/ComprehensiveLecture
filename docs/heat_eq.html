@@ -245,7 +245,7 @@
                     \lambda_j = -k\left(\dfrac{j\pi}{L}\right)^2,\qquad \varphi_j(x) = \sin \dfrac{j\pi}{L}x 
                 \] は, 
                 \[
-                    \left\{\begin{array}{rl} 
+                    \left\{\begin{array}{l} 
                         k\Delta \varphi_j(x) = \lambda_j\varphi_j(x), \cr 
                         \varphi_j(0) = \varphi_j(L) = 0 
                     \end{array}\right. 
@@ -258,7 +258,13 @@
                 </p>
             </div>
 
-            <p>あとは $\eta(t)$ について考えることで, 実は熱方程式の十分滑らかな解を以下のように表すことができる: </p>
+            <p>あとは $\eta(t)$ についても同様に, 
+                \[
+                    \eta_j(t) = e^{\lambda_j t}
+                \] ならば
+                \[
+                    \eta_j'(t) = \lambda_j\eta_j'(t)
+                \] であることに注意すれば, 実は熱方程式の十分滑らかな解を以下のように表すことができる: </p>
 
             <div class="theorem">
                 <p>作用素 $k\Delta$ の (斉次ディリクレ境界条件下での) 固有値および固有関数 
