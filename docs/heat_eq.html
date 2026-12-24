@@ -335,6 +335,7 @@
                     \begin{array}{rl} 
                         u'(x) &\approx \dfrac{u(x+h) - u(x)}{h} \quad (\text{前進差分}), \cr 
                         u'(x) &\approx \dfrac{u(x) - u(x-h)}{h} \quad (\text{後退差分}) 
+                        u'(x) &\approx \dfrac{u(x+h) - u(x-h)}{2h} \quad (\text{中心差分}) 
                     \end{array}
                 \] のように近似する. 
             </p>
@@ -346,6 +347,7 @@
                         \begin{array}{rl} 
                             \text{(前進差分):} & \left|u'(x) - \dfrac{u(x+h) - u(x)}{h}\right| = O(h), \cr
                             \text{(後退差分):} & \left|u'(x) - \dfrac{u(x) - u(x-h)}{h}\right| = O(h), 
+                            \text{(中心差分):} & \left|u'(x) - \dfrac{u(x+h) - u(x-h)}{2h}\right| = O(h^2), 
                         \end{array}
                     \] が成立する. 
                 </p>
@@ -360,7 +362,7 @@
                     \[
                         \left|u'(x) - \dfrac{u(x+h) - u(x)}{h}\right| = \dfrac{h}{2}|u''(\xi)| \le \dfrac{h}{2}\sup_y|u''(y)| = O(h)
                     \] が得られる. 
-                    後退差分についても同様である. 
+                    後退差分, 中心差分についても同様に証明できる. 
                 </p>
             </div>
 
