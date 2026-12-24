@@ -42,7 +42,7 @@
 
         <div class="resize">
             <video autoplay="true", loop="true">
-            <source src="videos/wave_1D.mp4" type="video/mp4" />
+            <source src="videos/wave_eq.mp4" type="video/mp4" />
             </video>
         </div>
 
@@ -75,7 +75,7 @@
                 \[
                     u_t = \dfrac{\partial u}{\partial t},\quad u_{tt} = \dfrac{\partial^2 u}{\partial t^2},\quad \Delta u= \dfrac{\partial^2 u}{\partial x^2}
                 \] という表記を用いることがある. 
-                また, 本資料では 
+                初期条件に現れる $u_0$, $v_0$ は十分滑らかな周期関数であるとし, また本資料では 
                 \[
                     \int_0^L v_0(x)~dx = 0 
                 \] の場合のみを考えることにする. 
@@ -160,6 +160,19 @@
                     u(x, t) = \dfrac{1}{2}\left(u_0(x+ct) + u_0(x-ct) + \dfrac{1}{c}\int_{x-ct}^{x+ct}v_0(\xi)~d\xi\right)
                 \] というものも考えられる. 
                 この解の表示は <b>ダランベールの式</b> と呼ばれる. 
+                実際, この関数 $u(x, t)$ について
+                \[
+                    u(0, t) = u(L, t),\qquad u(x, 0) = u_0(x)
+                \] は明らかであり, また $v_0$ の原始関数を $V_0$ と表すことにすると 
+                \[
+                    \begin{array}{c} 
+                        u_x(x, t) = \dfrac{1}{2}\left(u_0'(x+ct) + u_0'(x-ct) + \dfrac{1}{c}(V_0'(x+ct) - V_0'(x-ct))\right) \cr 
+                        u_t(x, t) = \dfrac{1}{2}\left(cu_0'(x+ct) - cu_0'(x-ct) + \dfrac{1}{c}(cV_0'(x+ct) + cV_0'(x-ct))\right)
+                    \end{array}
+                \] より 
+                \[
+                    u_x(0, t) = u_x(L, t), \qquad u_t(x, 0) = V_0'(x) = v_0(x) 
+                \] も確かめることができる. 
             </p>
 
             <div class="exercise">
@@ -168,11 +181,7 @@
                     u(x, t) = \dfrac{1}{2}\left(u_0(x+ct) + u_0(x-ct) + \dfrac{1}{c}\int_{x-ct}^{x+ct}v_0(\xi)~d\xi\right)
                 \] が
                 \[
-                    \left\{\begin{array}{l} 
-                        u_{tt} = c^2\Delta u \quad\text{in}\quad [0, L], \cr 
-                        u(0, t) = u(L, t), \quad u_x(0, t) = u_x(L, t), \cr 
-                        u(x, 0) = u_0(x), \quad u_t(x, 0) = v_0(x) 
-                    \end{array}\right.
+                    u_{tt} = c^2\Delta u \quad\text{in}\quad [0, L]
                 \] を満たすことを確認せよ.
             </div>
 
@@ -289,7 +298,7 @@
                         \vdots \cr 
                         u_{M-1} \cr
                         u_M 
-                    \end{pmatrix} = c^2L_h \mathbf{u}
+                    \end{pmatrix} = c^2\widetilde{L}_h \mathbf{u}
                 \] と表すことができる. 
                 つまり, 波動方程式
                 \[
@@ -311,14 +320,17 @@
                         \vdots \cr 
                         u_0(x_M) 
                     \end{pmatrix}
-                \] と定め, また $\mathbf{u}^1$ は $v_0$ を用いて
+                \] と定め, また
                 \[
-                    \dfrac{\mathbf{u}^1 - \mathbf{u}^{0}}{\tau} = \begin{pmatrix} 
+                    u(x, \tau) = u(x, 0) + \tau \underbrace{u_t(x, 0)}_{=v_0} + \dfrac{\tau^2}{2}\underbrace{u_{tt}(x, 0)}_{=c^2u_{xx}} + O(\tau^3)
+                \] に基づき, $\mathbf{u}^1$ を $v_0$ を用いて
+                \[
+                    \mathbf{u}^1 = \mathbf{u}^0 + \tau \begin{pmatrix} 
                         v_0(x_1) \cr 
                         v_0(x_2) \cr 
                         \vdots \cr 
                         v_0(x_M) 
-                    \end{pmatrix}
+                    \end{pmatrix} + \dfrac{\tau^2}{2}c^2\widetilde{L}_h\mathbf{u}^0
                 \] と定めることにする. 
             </p>
 
@@ -345,12 +357,12 @@
                     \] と表すことができる. 
                     これを繰り返すと, $u_m^n$ は 
                     \[
-                        u_{m-n}^0, u_{m-n+1}^0, \dots, u_{m+n}^0
+                        u_{m-n}^0 = u_0(x_{m-n}), \dots, u_{m+n}^0 = u_0(x_{m+n}),\quad v_0(x_{m-n}), \dots, v_0(x_{m+n})
                     \] にのみ依存して決定することになる. 
                     このことが, 一次元波動方程式の依存領域に関する性質の再現となるためには, 
                     \[
                         [x_m - ct_n, x_m + ct_n]\subset [x_{m-n}, x_{m+n}]
-                    \] となっている必要がある (包含関係が逆だと, 数値計算結果は厳密解の依存領域よりも狭い範囲の値のみを用いて計算していることになり, 情報が不足している). 
+                    \] となっている必要がある (包含関係が逆だと, 数値計算結果は厳密解の依存領域よりも狭い範囲の値のみを用いて計算していることになり, 厳密解を再現するために必要な情報が不足している). 
                     つまり適切な計算のためには 
                     \[
                         \dfrac{c\tau}{h}\le 1
@@ -362,7 +374,7 @@
 
         <hr>
 
-        <section><h2>離散エネルギー保存性</h2>
+        <section><h2>離散的な保存則</h2>
             <p>一次元波動方程式 
                 \[
                     u_{tt} = c^2\Delta u
@@ -394,7 +406,7 @@
             </p>
             <p>まずは離散質量保存則から見てみよう: </p>
             <div class="proof">
-                <p>周期性より $u_0^n = u_M^n$, $u_{M+1}^n = u_1^n$ であることから 
+                <p>周期性より $u_0^n = u_M^n$, $u_{M+1}^n = u_1^n$ と定めていたことから 
                     \[
                         \sum_{m=1}^M u_{m-1}^n = \sum_{m=1}^M u_m^n = \sum_{m=1}^M u_{m+1}^n
                     \] であることに注意すると, 差分離散化により得られる式より 
@@ -419,7 +431,7 @@
                             &= \dots \cr 
                             &= M_h^1 - M_h^0 \cr 
                             &= h\displaystyle\sum_{m=1}^M(u_m^1-u_m^0) \cr 
-                            &= h\displaystyle\sum_{m=1}^M\tau v_0(x_m) \quad (\because \text{ $\mathbf{u}^1$ の定め方}) \cr 
+                            &= h\displaystyle\sum_{m=1}^M\left(\tau v_0(x_m) + \dfrac{\tau^2}{2}c^2(u_{m+1}^0 - 2u_m^0 + u_{m-1}^0) \right) \quad (\because \text{ $\mathbf{u}^1$ の定め方}) \cr 
                             &= 0 \quad (\because\text{ 仮定})
                         \end{array}
                     \] より
@@ -438,7 +450,7 @@
                     \] に相当する
                     \[
                         \begin{array}{rl} 
-                            \dfrac{E_h^{n+1} - E_h^n}{\tau} &= h\displaystyle\sum_{m=1}^M \dfrac{u_m^{n+1}-u_m^{n-1}}{2\tau}\dfrac{u_m^{n+1}-2u_m^n+u_m^{n-1}}{\tau^2} \cr 
+                            \dfrac{E_h^{n} - E_h^{n-1}}{\tau} &= h\displaystyle\sum_{m=1}^M \dfrac{u_m^{n+1}-u_m^{n-1}}{2\tau}\dfrac{u_m^{n+1}-2u_m^n+u_m^{n-1}}{\tau^2} \cr 
                             &\qquad + c^2h\displaystyle\sum_{m=1}^M\dfrac{(u_{m+1}^{n+1}-u_{m+1}^{n-1}) - (u_m^{n+1}-u_m^{n-1})}{2\tau h}\dfrac{u_{m+1}^n-u_m^n}{h} \cr 
                         \end{array}
                     \] が得られる. 
@@ -451,7 +463,7 @@
                     \] が成立することを利用して, 
                     \[
                         \begin{array}{rl} 
-                            \dfrac{E_h^{n+1} - E_h^n}{\tau} &= h\displaystyle\sum_{m=1}^M \dfrac{u_m^{n+1}-u_m^{n-1}}{2\tau}\dfrac{u_m^{n+1}-2u_m^n+u_m^{n-1}}{\tau^2} \cr 
+                            \dfrac{E_h^{n} - E_h^{n-1}}{\tau} &= h\displaystyle\sum_{m=1}^M \dfrac{u_m^{n+1}-u_m^{n-1}}{2\tau}\dfrac{u_m^{n+1}-2u_m^n+u_m^{n-1}}{\tau^2} \cr 
                             &\qquad + c^2h\displaystyle\sum_{m=1}^M\dfrac{(u_{m+1}^{n+1}-u_{m+1}^{n-1}) - (u_m^{n+1}-u_m^{n-1})}{2\tau h}\dfrac{u_{m+1}^n-u_m^n}{h} \cr 
                             &= h\displaystyle\sum_{m=1}^M\dfrac{u_m^{n+1}-u_m^{n-1}}{2\tau}\underbrace{\left(\dfrac{u_m^{n+1}-2u_m^n+u_m^{n-1}}{\tau^2} - c^2\dfrac{u_{m+1}^n-2u_m^n+u_{m-1}^n}{h^2}\right)}_{=0} \cr 
                             &= 0
@@ -459,13 +471,15 @@
                     \] を得ることができる. 
                     従って 
                     \[
-                        E_h^{n+1} = E_h^n = \dots = E_h^0 
+                        E_h^{n} = E_h^{n-1} = \dots = E_h^0 
                     \] となる. 
                 </p>
             </div>
 
-            <p>このように, リープフロッグ法は, $v_0$ に対する適切な仮定や $\mathbf{u}^1$ の定説な定め方, 対応する離散質量および離散エネルギーの定め方の下で, 確かに一次元波動方程式の解の質量保存およびエネルギー保存を再現できていることが数学的に証明される. </p>
+            <p>このように, リープフロッグ法は, $v_0$ に対する適切な仮定や $\mathbf{u}^1$ の適切な定め方, 対応する離散質量および離散エネルギーの定め方の下で, 確かに一次元波動方程式の解の質量保存およびエネルギー保存を再現できていることが数学的に証明される. </p>
         </section>
+
+        <hr>
 
         <section><h2>数値分散</h2>
             それでは, 実際にリープフロッグ法を用いた数値計算の例を確認してみよう: 
@@ -493,7 +507,7 @@ def Lap(u: np.ndarray, h: float) -> np.ndarray:
     return vec 
 
 # 空間領域, 時間区間 
-L: float = 2 * np.pi. 
+L: float = 2 * np.pi 
 T: float = 2 * np.pi 
 M: int = 200 
 N: int = 2000 
@@ -501,6 +515,10 @@ x = np.linspace(0, L, M+1)
 t = np.linspace(0, T, N+1) 
 h: float = L/M 
 tau: float = T/N 
+
+# CFL数
+CFL = c * tau / h
+print(f"CFL number: {CFL:.6f}")
 
 # 厳密解 (境界条件を満たすものを指定)
 a1 = 1.0
@@ -511,27 +529,34 @@ exact_sol = lambda x, t: a1 * np.sin(k1 * (x - c*t)) + a2 * np.sin(k2 * (x - c*t
 
 # 初期条件 (厳密解から)
 u0 = lambda x: exact_sol(x, 0) 
-v0 = 
+v0 = lambda x: -a1 * k1 * c * np.cos(k1*x) - a2 * k2 * c * np.cos(k2*x)
 # 配列の初期化, 初期条件と境界条件の設定 
 u = np.empty((M+1, N+1)) 
-u[:, 0] = u0
-u[0, :] = 0 
-u[-1, :] = 0
+u[:, 0] = u0(x) 
+u[1:, 1] = u[1:, 0] + tau * v0(x[1:]) + tau**2 / 2 * c**2 * Lap(u[1:, 0], h)
+
+
+u[0, 1] = u[-1, 1]
 
 # プロットの準備 
-fig, ax = plt.subplots() 
-ax.set_ylim([-1.1, 1.1])
+fig, ax = plt.subplots(figsize=(8, 3))
+ax.set_xlim([0, 2*np.pi]) 
+ax.set_ylim([-1.6, 1.6])
 
 # 初期条件のプロット 
-line, = ax.plot(x, u[:, 0], color='tab:blue', linewidth=2.5)
+line_exact, = ax.plot(x, exact_sol(x, 0), color='k', linewidth=2.5, label='exact solution')
+line, = ax.plot(x, u[:, 0], color='tab:blue', linewidth=2.5, label='leapfrog')
+ax.legend(loc='upper right')
 # アニメーションにおける update を定義 
 def update(frame): 
+    line_exact.set_data(x, exact_sol(x, t[frame]))
     line.set_data(x, u[:, frame]) # 更新された u を入力 
     return 
 
 # 計算 
-for n in range(N): 
-    u[1:-1, n+1] = u[1:-1, n] + k * tau * Lap(u[1:-1, n], h)
+for n in range(1, N): 
+    u[1:, n+1] = 2*u[1:, n] + c**2 * tau**2 * Lap(u[1:, n], h) - u[1:, n-1]
+    u[0, n+1] = u[-1, n+1] # 周期境界条件
     
 # プロット 
 step: int = 3
@@ -542,6 +567,21 @@ ani = FuncAnimation(fig, update, frames=range(0, N, step), interval=5)
 plt.show()
 </code>
 </pre>
+
+            <div class="resize">
+                <video autoplay="true", loop="true">
+                <source src="videos/wave_eq.mp4" type="video/mp4" />
+                </video>
+            </div>
+
+            <p>これを実行すると上のような計算結果が得られる. 
+                パラメータは CFL 条件を満たすように設定してあり, またリープフロッグ法は質量保存もエネルギー保存も再現しているものの, 実は波の進行速度は異なっており, その影響で長時間挙動が異なっている様子を観察できる. 
+                ここから波の進行速度について考えてみよう.
+            </p>
+
+            <p>まず厳密解については, 変数分離法により得られる表現を基に, 
+                u_j(x, t) =     
+            </p>
 
         </section> -->
 
