@@ -40,6 +40,12 @@
             ここでは波動方程式に対する <b>リープフロッグ法</b> と呼ばれる数値計算手法が, &quot;エネルギーを一定に保つ&quot; という厳密解の性質を再現できる一方で, 波の伝搬速度を精密に再現できないという例を取り上げ, シミュレーションにおいて数理モデルの解の性質を精密に再現することの難しさに言及したい. 
         </p>
 
+        <div class="resize">
+            <video autoplay="true", loop="true">
+            <source src="videos/wave_1D.mp4" type="video/mp4" />
+            </video>
+        </div>
+
         <hr>
 
         <section><h2>一次元波動方程式と解の性質</h2>
@@ -428,14 +434,6 @@
             <div class="proof">
                 <p>やはり連続版の議論を真似ることで, 
                     \[
-                        \begin{array}{rl} 
-                            \dfrac{d}{dt}E(t) &= \dfrac{1}{2}\dfrac{d}{dt}\displaystyle\int_0^L (u_t^2+c^2u_x^2)~dx \cr 
-                            &= \displaystyle\int_0^L (u_tu_{tt} + c^2u_{xt}u_x)~dx \cr 
-                            &= \displaystyle\int_0^L u_tu_{tt} ~dx + c^2\left(\left[u_tu_x\right]_0^L - \displaystyle\int_0^L u_tu_{xx}~dx\right) \cr 
-                            &= \displaystyle\int_0^L u_t(u_{tt} - c^2\Delta u)~dx = 0
-                        \end{array}
-                    \]
-                    \[
                         \dfrac{d}{dt}E(t) = \displaystyle\int_0^L (u_tu_{tt} + c^2u_{xt}u_x)~dx
                     \] に相当する
                     \[
@@ -444,8 +442,107 @@
                             &\qquad + c^2h\displaystyle\sum_{m=1}^M\dfrac{(u_{m+1}^{n+1}-u_{m+1}^{n-1}) - (u_m^{n+1}-u_m^{n-1})}{2\tau h}\dfrac{u_{m+1}^n-u_m^n}{h} \cr 
                         \end{array}
                     \] が得られる. 
+                    連続版では部分積分を利用して 
+                    \[
+                        \displaystyle\int_0^L (u_tu_{tt} + c^2u_{xt}u_x)~dx = \displaystyle\int_0^L u_t\underbrace{(u_{tt} - c^2\Delta u)}_{=0}~dx = 0
+                    \] と式変形を続けていたが, 離散版でも <b>部分和分</b> 公式
+                    \[
+                        h\sum_{m=1}^M\dfrac{a_{m+1}-2a_m+a_{m-1}}{h^2}b_m = -h\sum_{m=1}^M\dfrac{a_{m+1}-a_m}{h}\dfrac{b_{m+1}-b_m}{h} 
+                    \] が成立することを利用して, 
+                    \[
+                        \begin{array}{rl} 
+                            \dfrac{E_h^{n+1} - E_h^n}{\tau} &= h\displaystyle\sum_{m=1}^M \dfrac{u_m^{n+1}-u_m^{n-1}}{2\tau}\dfrac{u_m^{n+1}-2u_m^n+u_m^{n-1}}{\tau^2} \cr 
+                            &\qquad + c^2h\displaystyle\sum_{m=1}^M\dfrac{(u_{m+1}^{n+1}-u_{m+1}^{n-1}) - (u_m^{n+1}-u_m^{n-1})}{2\tau h}\dfrac{u_{m+1}^n-u_m^n}{h} \cr 
+                            &= h\displaystyle\sum_{m=1}^M\dfrac{u_m^{n+1}-u_m^{n-1}}{2\tau}\underbrace{\left(\dfrac{u_m^{n+1}-2u_m^n+u_m^{n-1}}{\tau^2} - c^2\dfrac{u_{m+1}^n-2u_m^n+u_{m-1}^n}{h^2}\right)}_{=0} \cr 
+                            &= 0
+                        \end{array}
+                    \] を得ることができる. 
+                    従って 
+                    \[
+                        E_h^{n+1} = E_h^n = \dots = E_h^0 
+                    \] となる. 
                 </p>
             </div>
+
+            <p>このように, リープフロッグ法は, $v_0$ に対する適切な仮定や $\mathbf{u}^1$ の定説な定め方, 対応する離散質量および離散エネルギーの定め方の下で, 確かに一次元波動方程式の解の質量保存およびエネルギー保存を再現できていることが数学的に証明される. </p>
+        </section>
+
+        <section><h2>数値分散</h2>
+            それでは, 実際にリープフロッグ法を用いた数値計算の例を確認してみよう: 
+
+<pre>
+<code>
+import numpy as np 
+import matplotlib.pyplot as plt 
+from matplotlib.animation import FuncAnimation 
+
+# Wave equation: 
+# u_tt = c^2 * u_xx in [0, L]
+# u(0, t) = u(L, t), 
+# u(x, 0) = u_0(x), u_t(x, 0) = v_0(x)  
+
+# パラメータ 
+c: float = 1.
+
+# 2 階中心差分による空間離散化 
+def Lap(u: np.ndarray, h: float) -> np.ndarray: 
+    vec = np.empty_like(u) 
+    vec[0] = (u[-1] -2*u[0] + u[1]) / (h**2) 
+    vec[-1] = (u[-2] - 2*u[-1] + u[0]) / (h**2) 
+    vec[1:-1] = (u[:-2] - 2*u[1:-1] + u[2:]) / (h**2) 
+    return vec 
+
+# 空間領域, 時間区間 
+L: float = 2 * np.pi. 
+T: float = 2 * np.pi 
+M: int = 200 
+N: int = 2000 
+x = np.linspace(0, L, M+1) 
+t = np.linspace(0, T, N+1) 
+h: float = L/M 
+tau: float = T/N 
+
+# 厳密解 (境界条件を満たすものを指定)
+a1 = 1.0
+k1 = 2 
+a2 = 0.5
+k2 = 16 
+exact_sol = lambda x, t: a1 * np.sin(k1 * (x - c*t)) + a2 * np.sin(k2 * (x - c*t))
+
+# 初期条件 (厳密解から)
+u0 = lambda x: exact_sol(x, 0) 
+v0 = 
+# 配列の初期化, 初期条件と境界条件の設定 
+u = np.empty((M+1, N+1)) 
+u[:, 0] = u0
+u[0, :] = 0 
+u[-1, :] = 0
+
+# プロットの準備 
+fig, ax = plt.subplots() 
+ax.set_ylim([-1.1, 1.1])
+
+# 初期条件のプロット 
+line, = ax.plot(x, u[:, 0], color='tab:blue', linewidth=2.5)
+# アニメーションにおける update を定義 
+def update(frame): 
+    line.set_data(x, u[:, frame]) # 更新された u を入力 
+    return 
+
+# 計算 
+for n in range(N): 
+    u[1:-1, n+1] = u[1:-1, n] + k * tau * Lap(u[1:-1, n], h)
+    
+# プロット 
+step: int = 3
+ani = FuncAnimation(fig, update, frames=range(0, N, step), interval=5)
+# ファイル出力する場合は下のコメントアウトを解除
+# ani.save("wave_eq.mp4", writer="ffmpeg", fps=60)
+
+plt.show()
+</code>
+</pre>
+
         </section> -->
 
 
