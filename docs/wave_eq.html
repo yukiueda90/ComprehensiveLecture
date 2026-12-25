@@ -160,32 +160,13 @@
                     u(x, t) = \dfrac{1}{2}\left(u_0(x+ct) + u_0(x-ct) + \dfrac{1}{c}\int_{x-ct}^{x+ct}v_0(\xi)~d\xi\right)
                 \] というものも考えられる. 
                 この解の表示は <b>ダランベールの式</b> と呼ばれる. 
-                実際, この関数 $u(x, t)$ について
+                実際, $v_0$ の原始関数を $V_0$ と表すことにすると 
                 \[
-                    u(0, t) = u(L, t),\qquad u(x, 0) = u_0(x)
-                \] は明らかであり, また $v_0$ の原始関数を $V_0$ と表すことにすると 
-                \[
-                    \begin{array}{c} 
-                        u_x(x, t) = \dfrac{1}{2}\left(u_0'(x+ct) + u_0'(x-ct) + \dfrac{1}{c}(V_0'(x+ct) - V_0'(x-ct))\right) \cr 
-                        u_t(x, t) = \dfrac{1}{2}\left(cu_0'(x+ct) - cu_0'(x-ct) + \dfrac{1}{c}(cV_0'(x+ct) + cV_0'(x-ct))\right)
-                    \end{array}
-                \] より 
-                \[
-                    u_x(0, t) = u_x(L, t), \qquad u_t(x, 0) = V_0'(x) = v_0(x) 
-                \] も確かめることができる. 
+                    u(x, t) = \dfrac{1}{2}\left(u_0(x+ct) + u_0(x-ct) + \dfrac{1}{c}(V_0(x+ct) - V_0(x-ct))\right)
+                \] であり, これの偏微分を計算して波動方程式および境界条件, 初期条件の成立を確かめることができる. 
             </p>
 
-            <div class="exercise">
-                区間 $[0, L]$ 上の $C^2$ 級の周期関数 $u_0$ および $C^1$ 級の周期関数 $v_0$ に対し,  
-                \[
-                    u(x, t) = \dfrac{1}{2}\left(u_0(x+ct) + u_0(x-ct) + \dfrac{1}{c}\int_{x-ct}^{x+ct}v_0(\xi)~d\xi\right)
-                \] が
-                \[
-                    u_{tt} = c^2\Delta u \quad\text{in}\quad [0, L]
-                \] を満たすことを確認せよ.
-            </div>
-
-            <p>ダランベールの式による解の表示より以下がわかる:</p>
+            <p>また, ダランベールの式による解の表示より以下がわかる:</p>
 
             <div class="theorem" data-name="依存領域">
                 <p>一次元波動方程式の解 $u$ の位置 $x$, 時間 $t$ における値 $u(x, t)$ は, 区間 
@@ -307,6 +288,7 @@
                 \[
                     \mathbf{u}_{tt} = c^2\widetilde{L}_h \mathbf{u}
                 \] を導出することができたことになる. 
+                この行列 $\widetilde{L}_h\in\mathbb{R}^{M\times M}$ は (周期境界条件下での) <b>離散ラプラシアン</b> と呼ぶことがある. 
             </p>
             <p>さらに時間二階微分も二階中心差分により近似してみよう: 時間刻み幅 $\tau\gt 0$ に対し $t_n = n\tau$ とおくことで, 上の問題の解 $\mathbf{u}(t)$ に対し, 
                 \[
@@ -381,9 +363,12 @@
                 \] の解は, 
                 \[
                     \int_0^L v_0(x)~dx = 0
-                \] という仮定の下で質量およびエネルギー 
+                \] という仮定の下で質量
                 \[
-                    M(t) = \int_0^L u(x, t)~dx,\qquad E(t) = \dfrac{1}{2}\int_0^L (u_t^2 + c^2u_x^2)~dx
+                    M(t) = \int_0^L u(x, t)~dx 
+                \] およびエネルギー 
+                \[
+                    E(t) = \dfrac{1}{2}\int_0^L (u_t^2 + c^2u_x^2)~dx
                 \] を保存するのだった.
             </p>
             <p>さて, このことに対応して, 実は差分離散化により得られる 
@@ -392,13 +377,19 @@
                 \] の解 $u_m^n$ は, 
                 \[
                     h\sum_{m=1}^Mv_0(x_m) = 0
-                \] という仮定の下で
+                \] という仮定の下で離散質量
                 \[
-                    M_h^n = h\sum_{m=1}^M u_m^n,\qquad E_h^n = \dfrac{1}{2}h\sum_{m=1}^M \left(\left(\dfrac{u_m^{n+1}-u_m^n}{\tau}\right)^2 + c^2\left(\dfrac{u_{m+1}^{n+1} - u_m^{n+1}}{h}\right)\left(\dfrac{u_{m+1}^n - u_m^n}{h}\right)\right)
-                \] を &quot;保存&quot; する. 
+                    M_h^n = h\sum_{m=1}^M u_m^n 
+                \] を &quot;保存&quot; し, また離散エネルギー 
+                \[
+                    E_h^n = \dfrac{1}{2}h\sum_{m=1}^M \left(\left(\dfrac{u_m^{n+1}-u_m^n}{\tau}\right)^2 + c^2\left(\dfrac{u_{m+1}^{n+1} - u_m^{n+1}}{h}\right)\left(\dfrac{u_{m+1}^n - u_m^n}{h}\right)\right) 
+                \] も &quot;保存&quot; する. 
                 つまり 
                 \[
-                    M_h^n = M_h^{n-1} = \dots = M_h^0,\qquad E_h^n = E_h^{n-1} = \dots = E_h^0
+                    \begin{array}{c} 
+                        M_h^n = M_h^{n-1} = \dots = M_h^0, \cr 
+                        E_h^n = E_h^{n-1} = \dots = E_h^0
+                    \end{array}
                 \] が成立し, &quot;離散版&quot; の質量保存則およびエネルギー保存則が成立する. 
             </p>
             <p>このことは, 離散化する前の質量保存則およびエネルギー保存則 (以降 &quot;連続版&quot; と呼ぶことにする) の証明を差分に基づき真似ることにより確認することができる.  
@@ -409,21 +400,28 @@
                 <p>周期性より $u_0^n = u_M^n$, $u_{M+1}^n = u_1^n$ と定めていたことから 
                     \[
                         \sum_{m=1}^M u_{m-1}^n = \sum_{m=1}^M u_m^n = \sum_{m=1}^M u_{m+1}^n
-                    \] であることに注意すると, 差分離散化により得られる式より 
+                    \] であることに注意. 
+                    連続版では 
                     \[
-                        \begin{array}{rl} 
-                            \dfrac{M_h^{n+1} - 2M_h^n + M_h^{n-1}}{\tau^2} &= h\displaystyle\sum_{m=1}^M\dfrac{u_m^{n+1} - 2u_m^n + u_m^{n-1}}{\tau^2} \cr 
-                            &= c^2h\displaystyle\sum_{m=1}^M\dfrac{u_{m+1}^n - 2u_m^n + u_{m-1}^n}{h^2} \cr 
-                            &= 0
-                        \end{array}
-                    \] となる (これは連続版における 
+                        u_{tt} = c^2u_{xx} 
+                    \] を用いて
                     \[
                         \begin{array}{rl} 
                             \dfrac{d^2}{dt^2}M(t) &= \displaystyle\int_0^L u_{tt}~dx \cr 
                             &= c^2\displaystyle\int_0^L u_{xx}~dx \cr 
                             &= 0 \quad(\because\text{ 周期境界条件})
                         \end{array}
-                    \] という式変形に対応している). 
+                    \] という式変形をしていたが, 代わりに
+                    \[
+                        \dfrac{u^{n+1}_m - 2u_m^n + u_m^{n-1}}{\tau^2} = c^2\dfrac{u_{m-1}^n - 2u_m^n + u_{m+1}^n}{h^2}
+                    \] を用いてこれを真似ることで 
+                    \[
+                        \begin{array}{rl} 
+                            \dfrac{M_h^{n+1} - 2M_h^n + M_h^{n-1}}{\tau^2} &= h\displaystyle\sum_{m=1}^M\dfrac{u_m^{n+1} - 2u_m^n + u_m^{n-1}}{\tau^2} \cr 
+                            &= c^2h\displaystyle\sum_{m=1}^M\dfrac{u_{m+1}^n - 2u_m^n + u_{m-1}^n}{h^2} \cr 
+                            &= 0 \quad(\because\text{ 周期性})
+                        \end{array}
+                    \] が得られる. 
                     あとは 
                     \[
                         \begin{array}{rl} 
@@ -432,7 +430,7 @@
                             &= M_h^1 - M_h^0 \cr 
                             &= h\displaystyle\sum_{m=1}^M(u_m^1-u_m^0) \cr 
                             &= h\displaystyle\sum_{m=1}^M\left(\tau v_0(x_m) + \dfrac{\tau^2}{2}c^2(u_{m+1}^0 - 2u_m^0 + u_{m-1}^0) \right) \quad (\because \text{ $\mathbf{u}^1$ の定め方}) \cr 
-                            &= 0 \quad (\because\text{ 仮定})
+                            &= 0 \quad (\because\text{ $v_0$ に対する仮定と周期性})
                         \end{array}
                     \] より
                     \[
@@ -441,38 +439,92 @@
                 </p>
             </div>
                 
-            <p>次にエネルギー保存についても確認する: </p>
+            <p>次にエネルギー保存について確認する準備として, 部分積分の離散版に相当する <b>部分和分</b> 公式について述べる: 
+            </p>
+
+            <div class="theorem" data-name="部分和分">
+                離散ラプラシアン 
+                \[
+                    \widetilde{L}_h = \dfrac{1}{h^2}\begin{pmatrix} 
+                        -2 & 1 & 0 & & 1 \cr 
+                        1 & -2 & 1 & & \cr 
+                         & \ddots & \ddots & \ddots & \cr 
+                        & & 1 & -2 & 1 \cr 
+                        1 & & 0 & 1 & -2 
+                    \end{pmatrix} \in\mathbb{R}^{M\times M}
+                \] に関連して, 離散勾配 $\widetilde{G}_h$ を ($\widetilde{L}_h = -\widetilde{G}_h^{\operatorname{T}}\widetilde{G}_h$ が成立するように)
+                \[
+                    \widetilde{G}_h = \dfrac{1}{h}\begin{pmatrix} 
+                        -1 & 1 & 0 & & \cr 
+                        0 & -1 & 1 & & \cr 
+                        & \ddots & \ddots & \ddots & \cr 
+                        & & & -1 & 1 \cr 
+                        1 & 0 & & 0 & -1
+                    \end{pmatrix} \in\mathbb{R}^{M\times M}
+                \] と定める. 
+                また, 離散 $L^2$ 内積を
+                \[
+                    (\mathbf{a}, \mathbf{b})_h = h\mathbf{a}^{\operatorname{T}}\mathbf{b} = h\mathbf{a}\cdot\mathbf{b} = h\sum_{m=1}^M a_mb_m \qquad (\mathbf{a}, \mathbf{b} \in \mathbb{R}^M),
+                \] と定める. 
+                このとき, 
+                \[
+                    (\widetilde{L}_h\mathbf{a}, \mathbf{b})_h = - (\widetilde{G}_h\mathbf{a}, \widetilde{G}_h\mathbf{b})_h
+                \] が成立する. 
+            </div>
+
+            <div class="proof">
+                <p>
+                    \[
+                        \begin{array}{rl} 
+                            (\widetilde{L}_h\mathbf{a}, \mathbf{b})_h &= -(\widetilde{G}_h^{\operatorname{T}}\widetilde{G}_h\mathbf{a})^{\operatorname{T}}\mathbf{b} \cr 
+                            &= -(\widetilde{G}_h\mathbf{a})^{\operatorname{T}}\widetilde{G}\mathbf{b} \cr 
+                            &= -(\widetilde{G}_h\mathbf{a}, \widetilde{G}_h\mathbf{b})_h.
+                        \end{array}
+                    \]
+                </p>
+            </div>
+
+            <div class="remark">
+                <p>上で述べた部分和分公式は, ベクトルの成分を用いて 
+                    \[
+                        h\sum_{m=1}^M\dfrac{a_{m+1}-2a_m+a_{m-1}}{h^2}b_m = -h\sum_{m=1}^M\dfrac{a_{m+1}-a_m}{h}\dfrac{b_{m+1}-b_m}{h} 
+                    \] と表すこともできる, ただし 
+                    \[
+                        a_0 = a_M,\quad a_{M+1} = a_1, \quad b_0 = b_M,\quad b_{M+1} = b_1 
+                    \] とする. 
+                </p>
+            </div>
+
+            <p>離散エネルギー保存則を証明は以下のようになる: </p>
 
             <div class="proof">
                 <p>やはり連続版の議論を真似ることで, 
                     \[
-                        \dfrac{d}{dt}E(t) = \displaystyle\int_0^L (u_tu_{tt} + c^2u_{xt}u_x)~dx
-                    \] に相当する
-                    \[
                         \begin{array}{rl} 
-                            \dfrac{E_h^{n} - E_h^{n-1}}{\tau} &= h\displaystyle\sum_{m=1}^M \dfrac{u_m^{n+1}-u_m^{n-1}}{2\tau}\dfrac{u_m^{n+1}-2u_m^n+u_m^{n-1}}{\tau^2} \cr 
-                            &\qquad + c^2h\displaystyle\sum_{m=1}^M\dfrac{(u_{m+1}^{n+1}-u_{m+1}^{n-1}) - (u_m^{n+1}-u_m^{n-1})}{2\tau h}\dfrac{u_{m+1}^n-u_m^n}{h} \cr 
-                        \end{array}
-                    \] が得られる. 
-                    連続版では部分積分を利用して 
-                    \[
-                        \displaystyle\int_0^L (u_tu_{tt} + c^2u_{xt}u_x)~dx = \displaystyle\int_0^L u_t\underbrace{(u_{tt} - c^2\Delta u)}_{=0}~dx = 0
-                    \] と式変形を続けていたが, 離散版でも <b>部分和分</b> 公式
-                    \[
-                        h\sum_{m=1}^M\dfrac{a_{m+1}-2a_m+a_{m-1}}{h^2}b_m = -h\sum_{m=1}^M\dfrac{a_{m+1}-a_m}{h}\dfrac{b_{m+1}-b_m}{h} 
-                    \] が成立することを利用して, 
-                    \[
-                        \begin{array}{rl} 
-                            \dfrac{E_h^{n} - E_h^{n-1}}{\tau} &= h\displaystyle\sum_{m=1}^M \dfrac{u_m^{n+1}-u_m^{n-1}}{2\tau}\dfrac{u_m^{n+1}-2u_m^n+u_m^{n-1}}{\tau^2} \cr 
-                            &\qquad + c^2h\displaystyle\sum_{m=1}^M\dfrac{(u_{m+1}^{n+1}-u_{m+1}^{n-1}) - (u_m^{n+1}-u_m^{n-1})}{2\tau h}\dfrac{u_{m+1}^n-u_m^n}{h} \cr 
-                            &= h\displaystyle\sum_{m=1}^M\dfrac{u_m^{n+1}-u_m^{n-1}}{2\tau}\underbrace{\left(\dfrac{u_m^{n+1}-2u_m^n+u_m^{n-1}}{\tau^2} - c^2\dfrac{u_{m+1}^n-2u_m^n+u_{m-1}^n}{h^2}\right)}_{=0} \cr 
+                            \dfrac{d}{dt}E(t) &= \displaystyle\int_0^L (u_tu_{tt} + c^2u_{xt}u_x)~dx \cr 
+                            &= \displaystyle\int_0^L u_t\underbrace{(u_{tt} - c^2\Delta u)}_{=0}~dx \quad (\because\text{ 部分積分}) \cr 
                             &= 0
                         \end{array}
-                    \] を得ることができる. 
+                    \] に対応する式変形により, 任意の $n$ に対して
+                    \[
+                        \begin{array}{rl} 
+                            \dfrac{E_h^{n} - E_h^{n-1}}{\tau} &= \boxed{\vphantom{h\displaystyle\sum_{m=1}^M \dfrac{u_m^{n+1}-u_m^{n-1}}{2\tau}\dfrac{u_m^{n+1}-2u_m^n+u_m^{n-1}}{\tau^2} + c^2h\displaystyle\sum_{m=1}^M\dfrac{(u_{m+1}^{n+1}-u_{m+1}^{n-1}) - (u_m^{n+1}-u_m^{n-1})}{2\tau h}\dfrac{u_{m+1}^n-u_m^n}{h}}\hspace{10em}} \cr 
+                            &= \boxed{\vphantom{h\displaystyle\sum_{m=1}^M\dfrac{u_m^{n+1}-u_m^{n-1}}{2\tau}\underbrace{\left(\dfrac{u_m^{n+1}-2u_m^n+u_m^{n-1}}{\tau^2} - c^2\dfrac{u_{m+1}^n-2u_m^n+u_{m-1}^n}{h^2}\right)}_{=0}}\hspace{10em}} \quad (\because\text{ 部分和分})\cr 
+                            &= 0
+                        \end{array}
+                    \] が得られる. 
                     従って 
                     \[
                         E_h^{n} = E_h^{n-1} = \dots = E_h^0 
                     \] となる. 
+                </p>
+            </div>
+
+            <div class="exercise">
+                <p>上の証明を完成させよ. 
+                    \[
+                        E_h^n = \dfrac{1}{2}h\sum_{m=1}^M \left(\left(\dfrac{u_m^{n+1}-u_m^n}{\tau}\right)^2 + c^2\left(\dfrac{u_{m+1}^{n+1} - u_m^{n+1}}{h}\right)\left(\dfrac{u_{m+1}^n - u_m^n}{h}\right)\right) 
+                    \]
                 </p>
             </div>
 
