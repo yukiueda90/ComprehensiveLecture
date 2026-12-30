@@ -28,16 +28,14 @@
     
     <!-- main -->
     <main role="main"><article id="Lecture1"><h1>2. 数値シミュレーションの構造と保存性</h1>
-        <p>工事中...</p>
-
-        <!-- <p>ここでは <b>波動方程式</b> と呼ばれる偏微分方程式を対象とし, 厳密解の性質と数値解の性質の対応関係について紹介する. </p>
+        <p>ここでは <b>波動方程式</b> と呼ばれる偏微分方程式を対象とし, 厳密解の性質と数値解の性質の対応関係について紹介する. </p>
 
         <p>前回は熱方程式を対象とし, 数値安定性の重要性を説明したが, 一般には数値安定であるというだけで, 数値解が厳密解の適切な近似になるとは限らない. 
             数値計算によって現象を適切に再現するためには, 数値計算手法が安定であることに加えて, 厳密解の数学的性質が数値解においても再現されることが望ましい.
         </p>
 
         <p>ただし, 通常は厳密解の持つ <b>全ての</b> 性質を数値解が再現できるわけではない. 
-            ここでは波動方程式に対する <b>リープフロッグ法</b> と呼ばれる数値計算手法が, &quot;エネルギーを一定に保つ&quot; という厳密解の性質を再現できる一方で, 波の伝搬速度を精密に再現できないという例を取り上げ, シミュレーションにおいて数理モデルの解の性質を精密に再現することの難しさに言及したい. 
+            ここでは波動方程式に対する <b>リープフロッグ法</b> と呼ばれる数値計算手法が, &quot;質量保存&quot; と &quot;エネルギー保存&quot; という厳密解の性質を再現できる一方で, 波の伝搬速度を精密に再現できないという例を取り上げる. 
         </p>
 
         <div class="resize">
@@ -124,6 +122,14 @@
                 \] を満たす. 
             </div>
 
+            <div class="remark">
+                <p>実際には, 複素数値関数を用いて ($i$ を虚数単位として)
+                    \[
+                        \varphi_j(x) = e^{2ij\pi x/L}
+                    \] と表記し, これらの線型結合を考える際の係数を適切に定めることで (初期条件を満たす) 実数値関数による解の表示を導出する方が自然だろう. 
+                </p>
+            </div>
+
             <p>あとは $\eta(t)$ についても同様に, 
                 \[
                     \eta_j(t) = \left\{\begin{array}{cl} 
@@ -150,8 +156,15 @@
                     \] のようなものたちであった. 
                     一方, 波動方程式の解は例えば 
                     \[
-                        u_j(x, t) = \cos\left(c\dfrac{2j\pi}{L}t\right)\sin \dfrac{2j\pi}{L}x 
+                        \begin{array}{rl} 
+                            u_j(x, t) &= \cos\left(c\dfrac{2j\pi}{L}t\right)\sin \dfrac{2j\pi}{L}x, \cr 
+                            \widetilde{u}_j(x, t) &= \sin\left(c\dfrac{2j\pi}{L}t\right)\cos \dfrac{2j\pi}{L}x 
+                        \end{array} 
                     \] のような形となり, 時間経過による減衰が振動に置き換わっていることがわかる. 
+                    さらに 
+                    \[
+                        u_j - \widetilde{u}_j = \sin\left(\dfrac{2j\pi}{L}(x - ct)\right) 
+                    \] であることから, 波動方程式は速度 $c$ の進行波解を持つこともわかる. 
                 </p>
             </div>
 
@@ -429,7 +442,7 @@
                             &= \dots \cr 
                             &= M_h^1 - M_h^0 \cr 
                             &= h\displaystyle\sum_{m=1}^M(u_m^1-u_m^0) \cr 
-                            &= h\displaystyle\sum_{m=1}^M\left(\tau v_0(x_m) + \dfrac{\tau^2}{2}c^2(u_{m+1}^0 - 2u_m^0 + u_{m-1}^0) \right) \quad (\because \text{ $\mathbf{u}^1$ の定め方}) \cr 
+                            &= h\displaystyle\sum_{m=1}^M\left(\tau v_0(x_m) + \dfrac{\tau^2}{2}c^2\dfrac{u_{m+1}^0 - 2u_m^0 + u_{m-1}^0}{h^2} \right) \quad (\because \text{ $\mathbf{u}^1$ の定め方}) \cr 
                             &= 0 \quad (\because\text{ $v_0$ に対する仮定と周期性})
                         \end{array}
                     \] より
@@ -476,8 +489,8 @@
                 <p>
                     \[
                         \begin{array}{rl} 
-                            (\widetilde{L}_h\mathbf{a}, \mathbf{b})_h &= -(\widetilde{G}_h^{\operatorname{T}}\widetilde{G}_h\mathbf{a})^{\operatorname{T}}\mathbf{b} \cr 
-                            &= -(\widetilde{G}_h\mathbf{a})^{\operatorname{T}}\widetilde{G}\mathbf{b} \cr 
+                            (\widetilde{L}_h\mathbf{a}, \mathbf{b})_h &= -h(\widetilde{G}_h^{\operatorname{T}}\widetilde{G}_h\mathbf{a})^{\operatorname{T}}\mathbf{b} \cr 
+                            &= -h(\widetilde{G}_h\mathbf{a})^{\operatorname{T}}\widetilde{G}_h\mathbf{b} \cr 
                             &= -(\widetilde{G}_h\mathbf{a}, \widetilde{G}_h\mathbf{b})_h.
                         \end{array}
                     \]
@@ -495,7 +508,7 @@
                 </p>
             </div>
 
-            <p>離散エネルギー保存則を証明は以下のようになる: </p>
+            <p>これを用いると, 離散エネルギー保存則を証明は以下のようになる: </p>
 
             <div class="proof">
                 <p>やはり連続版の議論を真似ることで, 
@@ -521,10 +534,10 @@
             </div>
 
             <div class="exercise">
-                <p>上の証明を完成させよ. 
+                <p>離散エネルギー 
                     \[
                         E_h^n = \dfrac{1}{2}h\sum_{m=1}^M \left(\left(\dfrac{u_m^{n+1}-u_m^n}{\tau}\right)^2 + c^2\left(\dfrac{u_{m+1}^{n+1} - u_m^{n+1}}{h}\right)\left(\dfrac{u_{m+1}^n - u_m^n}{h}\right)\right) 
-                    \]
+                    \] に対し, 上の証明を完成させよ. 
                 </p>
             </div>
 
@@ -631,11 +644,90 @@ plt.show()
                 ここから波の進行速度について考えてみよう.
             </p>
 
-            <p>まず厳密解については, 変数分離法により得られる表現を基に, 
-                u_j(x, t) =     
+            <p>まず厳密解については, 変数分離法により得られる表現を思い出すと, 
+                \[
+                    \begin{array}{rl}
+                        u_j(x, t) = \cos \left(\sqrt{-\lambda_j}t\right) \varphi_j(x) = \cos\left(c\dfrac{2j\pi}{L}t\right)\sin \dfrac{2j\pi}{L}x, \cr
+                        \widetilde{u}_j(x, t) = \sin \left(\sqrt{-\lambda_j}t\right) \widetilde{\varphi}_j(x) = \sin\left(c\dfrac{2j\pi}{L}t\right)\cos \dfrac{2j\pi}{L}x 
+                    \end{array}
+                \] のような部分が解に現れるのであった. 
+                この $\lambda_j$, $\varphi_j(x)$ は周期境界条件下での $c^2\Delta$ の固有値, 固有関数であり, 従って確かに 
+                \[
+                    \dfrac{\partial^2}{\partial t^2}u_j = \lambda_j\cos \left(\sqrt{-\lambda_j}t\right) \varphi_j(x) = c^2\cos \left(\sqrt{-\lambda_j}t\right)\Delta \varphi_j = c^2\Delta u_j
+                \] となっている. 
+                さらに波動方程式は
+                \[
+                    u_j - \widetilde{u}_j = \sin\left(\dfrac{2j\pi}{L}(x-ct)\right)
+                \] という, 速度 $c$ の進行波解を持つのだった. 
             </p>
 
-        </section> -->
+            <p>次に数値解に関連して, 簡単のために空間二階微分のみ中心二階差分に置き換えた 
+                \[
+                    \mathbf{u}_{tt} = c^2\widetilde{L}_h\mathbf{u}
+                \] を考える. 
+                いま, 行列 
+                \[
+                    c^2\widetilde{L}_h = \dfrac{c^2}{h^2}\begin{pmatrix} 
+                        -2 & 1 & 0 & & 1 \cr 
+                        1 & -2 & 1 & & \cr 
+                         & \ddots & \ddots & \ddots & \cr 
+                        & & 1 & -2 & 1 \cr 
+                        1 & & 0 & 1 & -2 
+                    \end{pmatrix}\in\mathbb{R}^{M\times M}
+                \] の固有値, 固有ベクトルとして, $1\le j\lt M/2$ に対して 
+                \[
+                    \lambda_{j, h} = -\dfrac{4c^2}{h^2}\sin^2\dfrac{j\pi}{M}, \qquad \mathbf{v}_j = \begin{pmatrix} 
+                        \sin \dfrac{2j\pi}{M} \cr 
+                        \sin \dfrac{4j\pi}{M} \cr 
+                        \vdots \cr 
+                        \sin \dfrac{2jM\pi}{M} 
+                    \end{pmatrix}, \qquad \widetilde{\mathbf{v}}_j = \begin{pmatrix} 
+                        \cos \dfrac{2j\pi}{M} \cr 
+                        \cos \dfrac{4j\pi}{M} \cr 
+                        \vdots \cr 
+                        \cos \dfrac{2jM\pi}{M} 
+                    \end{pmatrix}
+                \] を用いると $\mathbf{u}_{tt} = c^2\widetilde{L}_h\mathbf{u}$ の解の表示には
+                \[
+                    \begin{array}{rl} 
+                        \mathbf{u}_j(t) &= \cos\left(\sqrt{-\lambda_{j, h}}t\right)\mathbf{v}_j, \cr 
+                        \widetilde{\mathbf{u}}_j(t) &= \sin\left(\sqrt{-\lambda_{j, h}}t\right)\widetilde{\mathbf{v}}_j 
+                    \end{array}
+                \] のような部分が現れることになる. 
+                実際, 上の部分に対して
+                \[
+                    \dfrac{d^2}{dt^2}\mathbf{u}_j = \widetilde{\lambda}_j\mathbf{u}_j = c^2\widetilde{L}_h\mathbf{u}_j
+                \] であることを確かめることができる. 
+            </p>
+            <p>さらに 
+                \[
+                    h = \dfrac{L}{M},\qquad \dfrac{m}{M} = \dfrac{mh}{L} = \dfrac{x_m}{L}
+                \] に注意すると, ベクトル $\mathbf{u}_j - \widetilde{\mathbf{u}}_j$ の第 $m$ 成分は
+                \[
+                    \begin{array}{rl} 
+                        (\mathbf{u}_j - \widetilde{\mathbf{u}}_j)_m &= \sin\left(\dfrac{2mj\pi}{M} - \sqrt{-\lambda_{j, h}}t\right) \cr 
+                        &= \sin\left(\dfrac{2j\pi}{L}\left(x_m - c\dfrac{M}{j\pi}\sin\left(\dfrac{j\pi}{M}\right)t \right)\right)
+                    \end{array} 
+                \] となり, これは速度
+                \[
+                    c_{j, h} = c\dfrac{M}{j\pi}\sin\left(\dfrac{j\pi}{M}\right)
+                \] で進行する波を各 $x_m$ において評価していることに相当する. 
+            </p>
+            <p>さて, 上 $2$ つを比較すると, $c^2\widetilde{L}_h$ の固有ベクトル $\mathbf{v}_j$, $\widetilde{\mathbf{v}}_j$ は, $c^2\Delta$ の固有関数 $\varphi_j(x)$, $\varphi_j(x)$ の値を各 $x_m$ 上で取り出したベクトルとなっており, きちんと対応していることがわかる. 
+                一方で, 波の進行速度は, 厳密解と数値解でそれぞれ
+                \[
+                    c, \qquad c_{j, h} = c\dfrac{M}{j\pi}\sin\left(\dfrac{j\pi}{M}\right)
+                \] であり, ($j/M$ が小さければ十分に良い近似を与えるが) $j/M$ が大きい場合には, つまり周波数の高い波に対しては進行速度の違いが無視できないほど大きくなってしまう. 
+                上のリープフロッグ法による数値計算結果のアニメーションは, この影響が時間について離散化しても顕著に現れた結果, 厳密解と数値解とでずれているように見えるのである. 
+                このような現象は <b>数値分散</b> と呼ばれる. 
+            </p>
+            <p>リープフロッグ法は質量保存やエネルギー保存を再現できるという有用な性質を持つ一方で, 空間分割幅や時間刻み幅の設定によっては, 特に高周波数成分の伝播速度に無視できない誤差が生じることがある.
+                このように, 微分方程式の解が持つある数学的性質が数値解において再現されていることは, 必ずしも数値解が厳密解の &quot;適切な&quot; 近似となっていることを意味するわけではない.
+                一般には, ある微分方程式に対する数値計算手法として複数のものが考えられ, それぞれが異なる数学的性質を持つ. 
+                そのため, 信頼できるコンピュータシミュレーションを実現するためには, 数理モデルの特徴や計算の目的に応じて, 数値計算手法の性質を理解し, 適切な手法やパラメータを選択することが重要となる.
+            </p>
+
+        </section>
 
 
     </article>
